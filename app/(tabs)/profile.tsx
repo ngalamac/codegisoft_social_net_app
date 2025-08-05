@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Settings, Edit3, Award, Users, Briefcase, ExternalLink, Calendar } from 'lucide-react-native';
+import { Settings, Edit3, Award, Users, Briefcase, ExternalLink, Calendar, LogOut } from 'lucide-react-native';
+import { useAuth } from '@/contexts/AuthContext';
 
 const mockProfile = {
   name: 'Alex Johnson',
@@ -9,7 +10,7 @@ const mockProfile = {
   avatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=400',
   coverImage: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=800',
   bio: 'Passionate full-stack developer with 3+ years of experience building web applications. CODEGISOFT Academy graduate specializing in React, Node.js, and cloud technologies.',
-  location: 'San Francisco, CA',
+  location: 'Douala, Cameroon',
   joinDate: 'January 2023',
   connections: 248,
   courses: 12,
@@ -26,7 +27,7 @@ const mockProfile = {
     { title: 'React Native Specialist', date: 'Nov 2023', icon: 'award' },
     { title: 'Top Performer', date: 'Oct 2023', icon: 'award' }
   ],
-  projects: [
+  featuredProjects: [
     {
       title: 'E-commerce Platform',
       description: 'Full-stack e-commerce solution built with React and Node.js',
@@ -43,6 +44,23 @@ const mockProfile = {
 };
 
 export default function ProfileScreen() {
+  const { logout, user } = useAuth();
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { 
+          text: 'Logout', 
+          style: 'destructive',
+          onPress: () => logout()
+        },
+      ]
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -87,7 +105,7 @@ export default function ProfileScreen() {
             </View>
             <View style={styles.statItem}>
               <Briefcase size={20} color="#F59E0B" />
-              <Text style={styles.statNumber}>{mockProfile.projects}</Text>
+              <Text style={styles.statNumber}>{mockProfile.featuredProjects.length}</Text>
               <Text style={styles.statLabel}>Projects</Text>
             </View>
           </View>
@@ -128,7 +146,7 @@ export default function ProfileScreen() {
         {/* Projects */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Featured Projects</Text>
-          {mockProfile.projects.map((project, index) => (
+          {mockProfile.featuredProjects.map((project, index) => (
             <View key={index} style={styles.projectCard}>
               <View style={styles.projectHeader}>
                 <Text style={styles.projectTitle}>{project.title}</Text>
@@ -146,6 +164,19 @@ export default function ProfileScreen() {
               </View>
             </View>
           ))}
+        </View>
+
+        {/* Logout Section */}
+        <View style={styles.section}>
+          <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+            <LogOut size={20} color="#EF4444" />
+            <Text style={styles.logoutText}>Logout</Text>
+          </TouchableOpacity>
+          {user && (
+            <Text style={styles.userInfo}>
+              Logged in as {user.name} ({user.role})
+            </Text>
+          )}
         </View>
 
         <View style={styles.bottomSpacer} />
@@ -382,6 +413,28 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#2563EB',
     fontWeight: '500',
+  },
+  logoutButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FEF2F2',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    marginBottom: 12,
+    gap: 8,
+  },
+  logoutText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#EF4444',
+  },
+  userInfo: {
+    fontSize: 14,
+    color: '#6B7280',
+    textAlign: 'center',
+    fontStyle: 'italic',
   },
   bottomSpacer: {
     height: 40,

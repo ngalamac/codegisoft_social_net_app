@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Bell, Search, Heart, MessageCircle, Share2, Award } from 'lucide-react-native';
+import { Bell, Search, Heart, MessageCircle, Share2, Award, Users, Briefcase } from 'lucide-react-native';
 
 const mockPosts = [
   {

@@ -5,8 +5,8 @@ import { Gift, Users, DollarSign, Share2, Copy, Plus, Trophy, Star } from 'lucid
 
 const mockReferralData = {
   totalReferrals: 8,
-  pendingRewards: 150,
-  totalEarned: 450,
+  pendingRewards: 75000,
+  totalEarned: 225000,
   referralCode: 'ALEX2024',
   referrals: [
     {
@@ -14,7 +14,7 @@ const mockReferralData = {
       name: 'Sarah Johnson',
       status: 'completed',
       course: 'React Native Bootcamp',
-      reward: 50,
+      reward: 25000,
       date: '2024-01-15'
     },
     {
@@ -22,7 +22,7 @@ const mockReferralData = {
       name: 'Mike Chen',
       status: 'in-progress',
       course: 'Full Stack Development',
-      reward: 75,
+      reward: 37500,
       date: '2024-01-10'
     },
     {
@@ -30,7 +30,7 @@ const mockReferralData = {
       name: 'Lisa Rodriguez',
       status: 'completed',
       course: 'UI/UX Design',
-      reward: 60,
+      reward: 30000,
       date: '2024-01-05'
     }
   ]
@@ -73,12 +73,12 @@ export default function ReferralsScreen() {
           </View>
           <View style={styles.statCard}>
             <DollarSign size={24} color="#10B981" />
-            <Text style={styles.statNumber}>${mockReferralData.pendingRewards}</Text>
+            <Text style={styles.statNumber}>{mockReferralData.pendingRewards.toLocaleString()} CFA</Text>
             <Text style={styles.statLabel}>Pending Rewards</Text>
           </View>
           <View style={styles.statCard}>
             <Trophy size={24} color="#F59E0B" />
-            <Text style={styles.statNumber}>${mockReferralData.totalEarned}</Text>
+            <Text style={styles.statNumber}>{mockReferralData.totalEarned.toLocaleString()} CFA</Text>
             <Text style={styles.statLabel}>Total Earned</Text>
           </View>
         </View>
@@ -142,7 +142,7 @@ export default function ReferralsScreen() {
             </View>
             <View style={styles.stepContent}>
               <Text style={styles.stepTitle}>Earn Rewards</Text>
-              <Text style={styles.stepDescription}>Get $50-$100 reward when they complete their course</Text>
+              <Text style={styles.stepDescription}>Get 25,000-50,000 CFA reward when they complete their course</Text>
             </View>
           </View>
         </View>
@@ -171,7 +171,7 @@ export default function ReferralsScreen() {
                     {referral.status === 'completed' ? 'Completed' : 'In Progress'}
                   </Text>
                 </View>
-                <Text style={styles.rewardAmount}>${referral.reward}</Text>
+                <Text style={styles.rewardAmount}>{referral.reward.toLocaleString()} CFA</Text>
               </View>
             </View>
           ))}
@@ -185,7 +185,7 @@ export default function ReferralsScreen() {
             <Star size={20} color="#F59E0B" />
             <View style={styles.tierInfo}>
               <Text style={styles.tierTitle}>Basic Courses</Text>
-              <Text style={styles.tierReward}>$50 per referral</Text>
+              <Text style={styles.tierReward}>25,000 CFA per referral</Text>
             </View>
           </View>
 
@@ -193,7 +193,7 @@ export default function ReferralsScreen() {
             <Star size={20} color="#10B981" />
             <View style={styles.tierInfo}>
               <Text style={styles.tierTitle}>Advanced Bootcamps</Text>
-              <Text style={styles.tierReward}>$75 per referral</Text>
+              <Text style={styles.tierReward}>37,500 CFA per referral</Text>
             </View>
           </View>
 
@@ -201,7 +201,7 @@ export default function ReferralsScreen() {
             <Star size={20} color="#2563EB" />
             <View style={styles.tierInfo}>
               <Text style={styles.tierTitle}>Professional Programs</Text>
-              <Text style={styles.tierReward}>$100 per referral</Text>
+              <Text style={styles.tierReward}>50,000 CFA per referral</Text>
             </View>
           </View>
         </View>
