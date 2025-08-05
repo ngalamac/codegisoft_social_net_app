@@ -1,0 +1,389 @@
+import React from 'react';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Settings, Edit3, Award, Users, Briefcase, ExternalLink, Calendar } from 'lucide-react-native';
+
+const mockProfile = {
+  name: 'Alex Johnson',
+  role: 'Full Stack Developer',
+  avatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=400',
+  coverImage: 'https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=800',
+  bio: 'Passionate full-stack developer with 3+ years of experience building web applications. CODEGISOFT Academy graduate specializing in React, Node.js, and cloud technologies.',
+  location: 'San Francisco, CA',
+  joinDate: 'January 2023',
+  connections: 248,
+  courses: 12,
+  projects: 8,
+  skills: [
+    { name: 'React', level: 90 },
+    { name: 'Node.js', level: 85 },
+    { name: 'TypeScript', level: 80 },
+    { name: 'MongoDB', level: 75 },
+    { name: 'AWS', level: 70 }
+  ],
+  achievements: [
+    { title: 'Full Stack Certification', date: 'Dec 2023', icon: 'award' },
+    { title: 'React Native Specialist', date: 'Nov 2023', icon: 'award' },
+    { title: 'Top Performer', date: 'Oct 2023', icon: 'award' }
+  ],
+  projects: [
+    {
+      title: 'E-commerce Platform',
+      description: 'Full-stack e-commerce solution built with React and Node.js',
+      tech: ['React', 'Node.js', 'MongoDB'],
+      link: 'github.com/alexj/ecommerce'
+    },
+    {
+      title: 'Task Management App',
+      description: 'Mobile-first task management application',
+      tech: ['React Native', 'Firebase'],
+      link: 'github.com/alexj/taskapp'
+    }
+  ]
+};
+
+export default function ProfileScreen() {
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Image source={{ uri: mockProfile.coverImage }} style={styles.coverImage} />
+          <View style={styles.headerContent}>
+            <View style={styles.avatarContainer}>
+              <Image source={{ uri: mockProfile.avatar }} style={styles.avatar} />
+              <TouchableOpacity style={styles.editAvatarButton}>
+                <Edit3 size={16} color="#FFFFFF" />
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity style={styles.settingsButton}>
+              <Settings size={24} color="#FFFFFF" />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Profile Info */}
+        <View style={styles.profileInfo}>
+          <Text style={styles.profileName}>{mockProfile.name}</Text>
+          <Text style={styles.profileRole}>{mockProfile.role}</Text>
+          <Text style={styles.profileLocation}>{mockProfile.location}</Text>
+          <Text style={styles.profileBio}>{mockProfile.bio}</Text>
+          
+          <View style={styles.joinInfo}>
+            <Calendar size={16} color="#6B7280" />
+            <Text style={styles.joinText}>Joined {mockProfile.joinDate}</Text>
+          </View>
+
+          <View style={styles.statsContainer}>
+            <View style={styles.statItem}>
+              <Users size={20} color="#2563EB" />
+              <Text style={styles.statNumber}>{mockProfile.connections}</Text>
+              <Text style={styles.statLabel}>Connections</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Award size={20} color="#10B981" />
+              <Text style={styles.statNumber}>{mockProfile.courses}</Text>
+              <Text style={styles.statLabel}>Courses</Text>
+            </View>
+            <View style={styles.statItem}>
+              <Briefcase size={20} color="#F59E0B" />
+              <Text style={styles.statNumber}>{mockProfile.projects}</Text>
+              <Text style={styles.statLabel}>Projects</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Skills */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Skills</Text>
+          {mockProfile.skills.map((skill, index) => (
+            <View key={index} style={styles.skillItem}>
+              <View style={styles.skillHeader}>
+                <Text style={styles.skillName}>{skill.name}</Text>
+                <Text style={styles.skillPercentage}>{skill.level}%</Text>
+              </View>
+              <View style={styles.skillBar}>
+                <View style={[styles.skillProgress, { width: `${skill.level}%` }]} />
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {/* Achievements */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Achievements</Text>
+          {mockProfile.achievements.map((achievement, index) => (
+            <View key={index} style={styles.achievementItem}>
+              <View style={styles.achievementIcon}>
+                <Award size={24} color="#10B981" />
+              </View>
+              <View style={styles.achievementInfo}>
+                <Text style={styles.achievementTitle}>{achievement.title}</Text>
+                <Text style={styles.achievementDate}>{achievement.date}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {/* Projects */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Featured Projects</Text>
+          {mockProfile.projects.map((project, index) => (
+            <View key={index} style={styles.projectCard}>
+              <View style={styles.projectHeader}>
+                <Text style={styles.projectTitle}>{project.title}</Text>
+                <TouchableOpacity style={styles.projectLink}>
+                  <ExternalLink size={20} color="#2563EB" />
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.projectDescription}>{project.description}</Text>
+              <View style={styles.projectTech}>
+                {project.tech.map((tech, techIndex) => (
+                  <View key={techIndex} style={styles.techTag}>
+                    <Text style={styles.techText}>{tech}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.bottomSpacer} />
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F9FAFB',
+  },
+  header: {
+    position: 'relative',
+    height: 200,
+  },
+  coverImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  headerContent: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-end',
+    padding: 20,
+  },
+  avatarContainer: {
+    position: 'relative',
+  },
+  avatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+  },
+  editAvatarButton: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#2563EB',
+    borderRadius: 16,
+    padding: 8,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  settingsButton: {
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    padding: 12,
+    borderRadius: 24,
+  },
+  profileInfo: {
+    backgroundColor: '#FFFFFF',
+    padding: 20,
+    marginTop: -50,
+    marginHorizontal: 16,
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  profileName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginTop: 60,
+  },
+  profileRole: {
+    fontSize: 18,
+    color: '#2563EB',
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  profileLocation: {
+    fontSize: 16,
+    color: '#6B7280',
+    marginTop: 4,
+  },
+  profileBio: {
+    fontSize: 16,
+    color: '#374151',
+    lineHeight: 24,
+    marginTop: 16,
+  },
+  joinInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 16,
+  },
+  joinText: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    marginTop: 24,
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
+  },
+  statItem: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  statNumber: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#6B7280',
+  },
+  section: {
+    backgroundColor: '#FFFFFF',
+    margin: 16,
+    padding: 20,
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#111827',
+    marginBottom: 16,
+  },
+  skillItem: {
+    marginBottom: 16,
+  },
+  skillHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  skillName: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#111827',
+  },
+  skillPercentage: {
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  skillBar: {
+    height: 8,
+    backgroundColor: '#E5E7EB',
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
+  skillProgress: {
+    height: '100%',
+    backgroundColor: '#2563EB',
+    borderRadius: 4,
+  },
+  achievementItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  achievementIcon: {
+    backgroundColor: '#ECFDF5',
+    padding: 12,
+    borderRadius: 24,
+    marginRight: 16,
+  },
+  achievementInfo: {
+    flex: 1,
+  },
+  achievementTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  achievementDate: {
+    fontSize: 14,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  projectCard: {
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 16,
+  },
+  projectHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  projectTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#111827',
+    flex: 1,
+  },
+  projectLink: {
+    padding: 4,
+  },
+  projectDescription: {
+    fontSize: 14,
+    color: '#6B7280',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  projectTech: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  techTag: {
+    backgroundColor: '#EFF6FF',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  techText: {
+    fontSize: 12,
+    color: '#2563EB',
+    fontWeight: '500',
+  },
+  bottomSpacer: {
+    height: 40,
+  },
+});
