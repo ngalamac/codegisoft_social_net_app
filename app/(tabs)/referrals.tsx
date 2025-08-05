@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput, Share } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput, Share, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Gift, Users, DollarSign, Share2, Copy, Plus, Trophy, Star } from 'lucide-react-native';
+import { Gift, Users, DollarSign, Share2, Copy, Plus, Trophy, Star, Lock } from 'lucide-react-native';
+import { useAuth } from '@/contexts/AuthContext';
 
 const mockReferralData = {
   totalReferrals: 8,
@@ -37,7 +38,28 @@ const mockReferralData = {
 };
 
 export default function ReferralsScreen() {
+  const { user } = useAuth();
   const [referralCode, setReferralCode] = useState(mockReferralData.referralCode);
+
+  // Check if user has access to referrals
+  if (!user || user.role !== 'student') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.restrictedContainer}>
+          <Lock size={64} color="#6B7280" />
+          <Text style={styles.restrictedTitle}>Access Restricted</Text>
+          <Text style={styles.restrictedMessage}>
+            {user?.role === 'mentor' 
+              ? 'Referral program is available for students only. As a mentor, you can help students with their referrals and course guidance.'
+              : user?.role === 'admin'
+              ? 'Referral program is managed at the student level. Access admin panel for system-wide referral analytics.'
+              : 'Please log in as a student to access the referral program.'
+            }
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const handleShare = async () => {
     try {
@@ -474,5 +496,24 @@ const styles = StyleSheet.create({
   },
   bottomSpacer: {
     height: 40,
+  },
+  restrictedContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  restrictedTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#111827',
+    marginTop: 20,
+    marginBottom: 12,
+  },
+  restrictedMessage: {
+    fontSize: 16,
+    color: '#6B7280',
+    textAlign: 'center',
+    lineHeight: 24,
   },
 });

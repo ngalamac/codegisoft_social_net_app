@@ -3,6 +3,9 @@ import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Alert } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Settings, Edit3, Award, Users, Briefcase, ExternalLink, Calendar, LogOut } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
+import StudentDashboard from '@/components/StudentDashboard';
+import MentorDashboard from '@/components/MentorDashboard';
+import AdminDashboard from '@/components/AdminDashboard';
 
 const mockProfile = {
   name: 'Alex Johnson',
@@ -61,15 +64,49 @@ export default function ProfileScreen() {
     );
   };
 
+  // Use current user data or fallback to mock data
+  const profileData = user ? {
+    name: user.name,
+    role: user.role,
+    avatar: user.avatar || mockProfile.avatar,
+    coverImage: mockProfile.coverImage,
+    bio: `${user.role.charAt(0).toUpperCase() + user.role.slice(1)} at CODEGISOFT Academy`,
+    location: 'Douala, Cameroon',
+    email: user.email,
+    phone: user.phone,
+    joinDate: 'January 2023',
+    connections: user.role === 'student' ? 148 : user.role === 'mentor' ? 324 : 567,
+    courses: user.courses?.length || (user.role === 'student' ? 5 : user.role === 'mentor' ? 8 : 12),
+    projects: user.role === 'student' ? 3 : user.role === 'mentor' ? 15 : 25,
+  } : mockProfile;
+
+  const getRoleColor = (role: string) => {
+    switch (role) {
+      case 'student': return '#2563EB';
+      case 'mentor': return '#10B981';
+      case 'admin': return '#7C3AED';
+      default: return '#2563EB';
+    }
+  };
+
+  const getRoleBadge = (role: string) => {
+    switch (role) {
+      case 'student': return '🎓 Student';
+      case 'mentor': return '👨‍🏫 Mentor';
+      case 'admin': return '🔧 Administrator';
+      default: return role;
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <Image source={{ uri: mockProfile.coverImage }} style={styles.coverImage} />
+          <Image source={{ uri: profileData.coverImage }} style={styles.coverImage} />
           <View style={styles.headerContent}>
             <View style={styles.avatarContainer}>
-              <Image source={{ uri: mockProfile.avatar }} style={styles.avatar} />
+              <Image source={{ uri: profileData.avatar }} style={styles.avatar} />
               <TouchableOpacity style={styles.editAvatarButton}>
                 <Edit3 size={16} color="#FFFFFF" />
               </TouchableOpacity>
@@ -82,89 +119,61 @@ export default function ProfileScreen() {
 
         {/* Profile Info */}
         <View style={styles.profileInfo}>
-          <Text style={styles.profileName}>{mockProfile.name}</Text>
-          <Text style={styles.profileRole}>{mockProfile.role}</Text>
-          <Text style={styles.profileLocation}>{mockProfile.location}</Text>
-          <Text style={styles.profileBio}>{mockProfile.bio}</Text>
+          <Text style={styles.profileName}>{profileData.name}</Text>
+          <View style={styles.roleContainer}>
+            <Text style={[styles.profileRole, { color: getRoleColor(profileData.role) }]}>
+              {getRoleBadge(profileData.role)}
+            </Text>
+          </View>
+          <Text style={styles.profileLocation}>{profileData.location}</Text>
+          <Text style={styles.profileBio}>{profileData.bio}</Text>
           
           <View style={styles.joinInfo}>
             <Calendar size={16} color="#6B7280" />
-            <Text style={styles.joinText}>Joined {mockProfile.joinDate}</Text>
+            <Text style={styles.joinText}>Joined {profileData.joinDate}</Text>
           </View>
 
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
               <Users size={20} color="#2563EB" />
-              <Text style={styles.statNumber}>{mockProfile.connections}</Text>
+              <Text style={styles.statNumber}>{profileData.connections}</Text>
               <Text style={styles.statLabel}>Connections</Text>
             </View>
             <View style={styles.statItem}>
               <Award size={20} color="#10B981" />
-              <Text style={styles.statNumber}>{mockProfile.courses}</Text>
+              <Text style={styles.statNumber}>{profileData.courses}</Text>
               <Text style={styles.statLabel}>Courses</Text>
             </View>
             <View style={styles.statItem}>
               <Briefcase size={20} color="#F59E0B" />
-              <Text style={styles.statNumber}>{mockProfile.featuredProjects.length}</Text>
+              <Text style={styles.statNumber}>{profileData.projects}</Text>
               <Text style={styles.statLabel}>Projects</Text>
             </View>
           </View>
         </View>
 
-        {/* Skills */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Skills</Text>
-          {mockProfile.skills.map((skill, index) => (
-            <View key={index} style={styles.skillItem}>
-              <View style={styles.skillHeader}>
-                <Text style={styles.skillName}>{skill.name}</Text>
-                <Text style={styles.skillPercentage}>{skill.level}%</Text>
-              </View>
-              <View style={styles.skillBar}>
-                <View style={[styles.skillProgress, { width: `${skill.level}%` }]} />
-              </View>
-            </View>
-          ))}
-        </View>
+        {/* Role-specific Dashboard */}
+        {user?.role === 'student' && <StudentDashboard user={user} />}
+        {user?.role === 'mentor' && <MentorDashboard user={user} />}
+        {user?.role === 'admin' && <AdminDashboard user={user} />}
 
-        {/* Achievements */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Achievements</Text>
-          {mockProfile.achievements.map((achievement, index) => (
-            <View key={index} style={styles.achievementItem}>
-              <View style={styles.achievementIcon}>
-                <Award size={24} color="#10B981" />
+        {/* Skills - Only for students and mentors */}
+        {user?.role !== 'admin' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Skills</Text>
+            {mockProfile.skills.map((skill, index) => (
+              <View key={index} style={styles.skillItem}>
+                <View style={styles.skillHeader}>
+                  <Text style={styles.skillName}>{skill.name}</Text>
+                  <Text style={styles.skillPercentage}>{skill.level}%</Text>
+                </View>
+                <View style={styles.skillBar}>
+                  <View style={[styles.skillProgress, { width: `${skill.level}%` }]} />
+                </View>
               </View>
-              <View style={styles.achievementInfo}>
-                <Text style={styles.achievementTitle}>{achievement.title}</Text>
-                <Text style={styles.achievementDate}>{achievement.date}</Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {/* Projects */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Featured Projects</Text>
-          {mockProfile.featuredProjects.map((project, index) => (
-            <View key={index} style={styles.projectCard}>
-              <View style={styles.projectHeader}>
-                <Text style={styles.projectTitle}>{project.title}</Text>
-                <TouchableOpacity style={styles.projectLink}>
-                  <ExternalLink size={20} color="#2563EB" />
-                </TouchableOpacity>
-              </View>
-              <Text style={styles.projectDescription}>{project.description}</Text>
-              <View style={styles.projectTech}>
-                {project.tech.map((tech, techIndex) => (
-                  <View key={techIndex} style={styles.techTag}>
-                    <Text style={styles.techText}>{tech}</Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          ))}
-        </View>
+            ))}
+          </View>
+        )}
 
         {/* Logout Section */}
         <View style={styles.section}>
@@ -257,6 +266,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#2563EB',
     fontWeight: '600',
+    marginTop: 4,
+  },
+  roleContainer: {
     marginTop: 4,
   },
   profileLocation: {

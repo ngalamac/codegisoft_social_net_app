@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, UserPlus, MessageCircle, Award, Users } from 'lucide-react-native';
+import { Search, UserPlus, MessageCircle, Award, Users, Shield, UserCheck, UserX } from 'lucide-react-native';
+import { useAuth } from '@/contexts/AuthContext';
 
 const mockUsers = [
   {
@@ -47,20 +48,48 @@ const mockUsers = [
 ];
 
 export default function NetworkScreen() {
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('all');
 
-  const filteredUsers = mockUsers.filter(user => 
-    (activeTab === 'all' || user.type === activeTab) &&
-    user.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const getHeaderContent = () => {
+    switch (user?.role) {
+      case 'admin':
+        return {
+          title: 'User Management',
+          subtitle: 'Manage students, mentors, and system users'
+        };
+      case 'mentor':
+        return {
+          title: 'My Students & Network',
+          subtitle: 'Connect with students and other mentors'
+        };
+      case 'student':
+        return {
+          title: 'Academy Network',
+          subtitle: 'Connect with mentors and fellow students'
+        };
+      default:
+        return {
+          title: 'Network',
+          subtitle: 'Connect with peers and mentors'
+        };
+    }
+  };
+
+  const headerContent = getHeaderContent();
+
+  const filteredUsers = mockUsers.filter(mockUser => 
+    (activeTab === 'all' || mockUser.type === activeTab) &&
+    mockUser.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Network</Text>
-        <Text style={styles.headerSubtitle}>Connect with academy members</Text>
+        <Text style={styles.headerTitle}>{headerContent.title}</Text>
+        <Text style={styles.headerSubtitle}>{headerContent.subtitle}</Text>
       </View>
 
       {/* Search */}
@@ -129,14 +158,29 @@ export default function NetworkScreen() {
             </View>
 
             <View style={styles.memberActions}>
-              <TouchableOpacity style={styles.connectButton}>
-                <UserPlus size={16} color="#FFFFFF" />
-                <Text style={styles.connectButtonText}>Connect</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.messageButton}>
-                <MessageCircle size={16} color="#2563EB" />
-                <Text style={styles.messageButtonText}>Message</Text>
-              </TouchableOpacity>
+              {user?.role === 'admin' ? (
+                <>
+                  <TouchableOpacity style={styles.adminButton}>
+                    <UserCheck size={16} color="#FFFFFF" />
+                    <Text style={styles.adminButtonText}>Manage</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.suspendButton}>
+                    <UserX size={16} color="#FFFFFF" />
+                    <Text style={styles.suspendButtonText}>Suspend</Text>
+                  </TouchableOpacity>
+                </>
+              ) : (
+                <>
+                  <TouchableOpacity style={styles.connectButton}>
+                    <UserPlus size={16} color="#FFFFFF" />
+                    <Text style={styles.connectButtonText}>Connect</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.messageButton}>
+                    <MessageCircle size={16} color="#2563EB" />
+                    <Text style={styles.messageButtonText}>Message</Text>
+                  </TouchableOpacity>
+                </>
+              )}
             </View>
           </View>
         ))}
@@ -321,6 +365,36 @@ const styles = StyleSheet.create({
   },
   messageButtonText: {
     color: '#2563EB',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  adminButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#7C3AED',
+    paddingVertical: 12,
+    borderRadius: 8,
+    gap: 6,
+  },
+  adminButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 14,
+  },
+  suspendButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EF4444',
+    paddingVertical: 12,
+    borderRadius: 8,
+    gap: 6,
+  },
+  suspendButtonText: {
+    color: '#FFFFFF',
     fontWeight: '600',
     fontSize: 14,
   },

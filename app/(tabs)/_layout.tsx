@@ -1,8 +1,11 @@
 import { Tabs } from 'expo-router';
-import { Chrome as Home, Users, Briefcase, User, Gift } from 'lucide-react-native';
+import { Chrome as Home, Users, Briefcase, User, Gift, Settings } from 'lucide-react-native';
 import { StyleSheet } from 'react-native';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function TabLayout() {
+  const { user } = useAuth();
+
   return (
     <Tabs
       screenOptions={{
@@ -21,39 +24,63 @@ export default function TabLayout() {
           ),
         }}
       />
+      
+      {/* Network tab - Available for all users */}
       <Tabs.Screen
         name="network"
         options={{
-          title: 'Network',
+          title: user?.role === 'admin' ? 'Users' : 'Network',
           tabBarIcon: ({ size, color }) => (
             <Users size={size} color={color} />
           ),
         }}
       />
-      <Tabs.Screen
-        name="jobs"
-        options={{
-          title: 'Jobs',
-          tabBarIcon: ({ size, color }) => (
-            <Briefcase size={size} color={color} />
-          ),
-        }}
-      />
+      
+      {/* Jobs tab - Only for students and mentors */}
+      {user?.role !== 'admin' && (
+        <Tabs.Screen
+          name="jobs"
+          options={{
+            title: user?.role === 'mentor' ? 'Opportunities' : 'Jobs',
+            tabBarIcon: ({ size, color }) => (
+              <Briefcase size={size} color={color} />
+            ),
+          }}
+        />
+      )}
+      
+      {/* Admin tab - Only for admins */}
+      {user?.role === 'admin' && (
+        <Tabs.Screen
+          name="jobs"
+          options={{
+            title: 'System',
+            tabBarIcon: ({ size, color }) => (
+              <Settings size={size} color={color} />
+            ),
+          }}
+        />
+      )}
+      
+      {/* Referrals tab - Only for students */}
+      {user?.role === 'student' && (
+        <Tabs.Screen
+          name="referrals"
+          options={{
+            title: 'Referrals',
+            tabBarIcon: ({ size, color }) => (
+              <Gift size={size} color={color} />
+            ),
+          }}
+        />
+      )}
+      
       <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
           tabBarIcon: ({ size, color }) => (
             <User size={size} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="referrals"
-        options={{
-          title: 'Referrals',
-          tabBarIcon: ({ size, color }) => (
-            <Gift size={size} color={color} />
           ),
         }}
       />

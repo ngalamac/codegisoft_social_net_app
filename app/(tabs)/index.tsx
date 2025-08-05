@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bell, Search, Heart, MessageCircle, Share2, Award, Users, Briefcase } from 'lucide-react-native';
+import { useAuth } from '@/contexts/AuthContext';
 
 const mockPosts = [
   {
@@ -40,12 +41,62 @@ const mockPosts = [
 ];
 
 export default function HomeScreen() {
+  const { user } = useAuth();
+
+  const getWelcomeMessage = () => {
+    if (!user) return 'Welcome back!';
+    
+    switch (user.role) {
+      case 'student':
+        return `Welcome back, ${user.name.split(' ')[0]}! 🎓`;
+      case 'mentor':
+        return `Good day, ${user.name.split(' ')[0]}! 👨‍🏫`;
+      case 'admin':
+        return `Hello ${user.name.split(' ')[0]} 🔧`;
+      default:
+        return 'Welcome back!';
+    }
+  };
+
+  const getRoleSpecificStats = () => {
+    if (!user) return [
+      { icon: Users, number: 248, label: 'Connections', color: '#2563EB' },
+      { icon: Award, number: 12, label: 'Certificates', color: '#10B981' },
+      { icon: Briefcase, number: 5, label: 'Projects', color: '#F59E0B' }
+    ];
+
+    switch (user.role) {
+      case 'student':
+        return [
+          { icon: Award, number: 12, label: 'Certificates', color: '#10B981' },
+          { icon: Users, number: 148, label: 'Connections', color: '#2563EB' },
+          { icon: Briefcase, number: 3, label: 'Projects', color: '#F59E0B' }
+        ];
+      case 'mentor':
+        return [
+          { icon: Users, number: 24, label: 'Students', color: '#2563EB' },
+          { icon: Award, number: 8, label: 'Courses Teaching', color: '#10B981' },
+          { icon: Briefcase, number: 15, label: 'Sessions/Week', color: '#F59E0B' }
+        ];
+      case 'admin':
+        return [
+          { icon: Users, number: 1247, label: 'Total Users', color: '#2563EB' },
+          { icon: Award, number: 24, label: 'Active Courses', color: '#10B981' },
+          { icon: Briefcase, number: 8, label: 'Pending Approvals', color: '#EF4444' }
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const stats = getRoleSpecificStats();
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.welcomeText}>Welcome back!</Text>
+          <Text style={styles.welcomeText}>{getWelcomeMessage()}</Text>
           <Text style={styles.academyName}>CODEGISOFT Academy</Text>
         </View>
         <View style={styles.headerIcons}>
@@ -60,21 +111,13 @@ export default function HomeScreen() {
 
       {/* Stats Cards */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.statsContainer}>
-        <View style={styles.statCard}>
-          <Award size={24} color="#10B981" />
-          <Text style={styles.statNumber}>12</Text>
-          <Text style={styles.statLabel}>Certificates</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Users size={24} color="#2563EB" />
-          <Text style={styles.statNumber}>248</Text>
-          <Text style={styles.statLabel}>Connections</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Briefcase size={24} color="#F59E0B" />
-          <Text style={styles.statNumber}>5</Text>
-          <Text style={styles.statLabel}>Job Matches</Text>
-        </View>
+        {stats.map((stat, index) => (
+          <View key={index} style={styles.statCard}>
+            <stat.icon size={24} color={stat.color} />
+            <Text style={styles.statNumber}>{stat.number}</Text>
+            <Text style={styles.statLabel}>{stat.label}</Text>
+          </View>
+        ))}
       </ScrollView>
 
       {/* Feed */}

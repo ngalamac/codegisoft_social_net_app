@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Search, MapPin, DollarSign, Clock, Bookmark, ExternalLink } from 'lucide-react-native';
+import { Search, MapPin, DollarSign, Clock, Bookmark, ExternalLink, Users, BookOpen, Settings } from 'lucide-react-native';
+import { useAuth } from '@/contexts/AuthContext';
+import AdminDashboard from '@/components/AdminDashboard';
 
 const mockJobs = [
   {
@@ -55,8 +57,24 @@ const mockJobs = [
 ];
 
 export default function JobsScreen() {
+  const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
   
+  // If admin, show system dashboard instead
+  if (user?.role === 'admin') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View style={styles.header}>
+            <Text style={styles.headerTitle}>System Administration</Text>
+            <Text style={styles.headerSubtitle}>Manage CODEGISOFT Academy Platform</Text>
+          </View>
+          <AdminDashboard user={user} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
   const filteredJobs = mockJobs.filter(job =>
     job.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     job.company.toLowerCase().includes(searchQuery.toLowerCase())
@@ -65,10 +83,17 @@ export default function JobsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Job Opportunities</Text>
-        <Text style={styles.headerSubtitle}>Find your next career move</Text>
-      </View>
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>
+            {user?.role === 'mentor' ? 'Teaching Opportunities' : 'Job Opportunities'}
+          </Text>
+          <Text style={styles.headerSubtitle}>
+            {user?.role === 'mentor' 
+              ? 'Share your expertise and mentor the next generation'
+              : 'Find your dream tech job in Cameroon'
+            }
+          </Text>
+        </View>
 
       {/* Search */}
       <View style={styles.searchContainer}>
