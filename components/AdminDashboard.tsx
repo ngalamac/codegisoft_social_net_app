@@ -29,11 +29,17 @@ interface AdminDashboardProps {
 export default function AdminDashboard({ user }: AdminDashboardProps) {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showUserListModal, setShowUserListModal] = useState(false);
+  const [showCourseListModal, setShowCourseListModal] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
+  const [course, setCourse] = useState<any[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [editUser, setEditUser] = useState<any | null>(null);
+  const [editCourse, setEditCourse] = useState<any | null>(null);
   const [editUserModal, setEditUserModal] = useState(false);
   const [editUserData, setEditUserData] = useState<any | null>(null);
+
+  const [editCourseModal, setEditCourseModal] = useState(false);
+  const [editCourseData, setEditCourseData] = useState<any | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   // Fetch users from backend
@@ -57,10 +63,37 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     setLoadingUsers(false);
   };
 
+
+    const fetchCourses = async () => {
+    setLoadingUsers(true);
+    setActionMessage(null);
+    try {
+      const response = await axios.get(`http://${IPADDRESS}/courses`); // GET /courses
+      const data = response.data;
+      if (Array.isArray(data)) {
+        setCourse(data);
+      } else if (Array.isArray(data.courses)) {
+        setCourse(data.users);
+      } else {
+        setCourse([]);
+      }
+    } catch (error) {
+      setCourse([]);
+      setActionMessage('Failed to load Courses.');
+    }
+    setLoadingUsers(false);
+  };
+
   // Open user list modal and fetch users
   const handleOpenUserList = () => {
     setShowUserListModal(true);
     fetchUsers();
+  };
+
+  //fetch courses
+  const handleOpenCourseList = () => {
+    setShowCourseListModal(true);
+    fetchCourses();
   };
 
   // Delete user
@@ -87,11 +120,42 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     ]);
   };
 
+//delete courses
+   const handleDeleteCourse = async (id: string) => {
+    setActionMessage(null);
+    setActionLoading(true);
+    Alert.alert('Confirm', 'Delete this course?', [
+      { text: 'Cancel', style: 'cancel', onPress: () => setActionLoading(false) },
+      { text: 'Delete', style: 'destructive', onPress: async () => {
+        try {
+          const response = await axios.delete(`http://${IPADDRESS}/courses/${id}`); // DELETE /courses/:_id
+          const data = response.data;
+          if (data.success) {
+            setActionMessage('Course deleted successfully.');
+            fetchCourses();
+          } else {
+            setActionMessage(data.message || 'Delete failed.');
+          }
+        } catch (error) {
+          setActionMessage('Network error.');
+        }
+        setActionLoading(false);
+      }},
+    ]);
+  };
+
   // Edit user
   const handleEditUser = (user: any) => {
     setEditUser(user);
     setEditUserData({ ...user });
     setEditUserModal(true);
+  };
+
+    // Edit user
+  const handleEditCourse = (course: any) => {
+    setEditCourse(course);
+    setEditCourseData({ ...user });
+    setEditCourseModal(true);
   };
 
   // Save edited user
@@ -114,6 +178,30 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     }
     setActionLoading(false);
   };
+
+  
+  // Save edited course
+  const handleSaveEditCourse = async () => {
+    if (!editCourseData) return;
+    setActionLoading(true);
+    setActionMessage(null);
+    try {
+      const response = await axios.put(`http://${IPADDRESS}/courses/${editCourseData._id || editCourseData.id}`, editCourseData); // PUT /courses/:_id
+      const data = response.data;
+      if (data.success) {
+        setActionMessage('Course updated successfully.');
+        setEditCourseModal(false);
+        fetchCourses();
+      } else {
+        setActionMessage(data.message || 'Update failed.');
+      }
+    } catch (error) {
+      setActionMessage('Network error.');
+    }
+    setActionLoading(false);
+  };
+
+
   const [newUser, setNewUser] = useState({
     email: '',
     password: '',
@@ -124,6 +212,18 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     department: '',
     status: 'active',
   });
+
+const [newCourse, setNewCourse] = useState({
+    tittle: '',
+    instructors: '',
+    level: 'Biginner',
+    price: 0,
+    rating: 0,
+    students: '',
+    description: '',
+    status: 'active',
+  });
+
   const [isCreating, setIsCreating] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
