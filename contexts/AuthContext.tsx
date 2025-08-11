@@ -1,9 +1,11 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
-import { User, AuthState, LoginCredentials, mockUsers } from '../data/authData';
+import axios from 'axios';
+import { User, AuthState, LoginCredentials } from '../data/authData';
+import { IPADDRESS } from '@/components/ipConfig';
 
 interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<{ success: boolean; message: string }>;
+  register: (userData: Omit<LoginCredentials, 'role'> & { name: string }) => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
   checkAuthStatus: () => Promise<void>;
 }
@@ -26,88 +28,88 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [authState, setAuthState] = useState<AuthState>({
     user: null,
     isAuthenticated: false,
-    isLoading: false, // Changed to false for now
+    isLoading: true,
   });
 
   const login = async (credentials: LoginCredentials): Promise<{ success: boolean; message: string }> => {
     try {
-      // Find user in mock data
-      const user = mockUsers.find(
-        u => u.email.toLowerCase() === credentials.email.toLowerCase() && 
-             u.password === credentials.password &&
-             u.role === credentials.role
-      );
+      const { email, password, role } = credentials;
+      const response = await axios.post(`http://${IPADDRESS}/users/login`, {
+        email: email.toLowerCase(),
+        password,
+        role
+      });
+      
+      const data = response.data;
 
-      if (!user) {
-        return { success: false, message: 'Invalid credentials or role mismatch' };
+      if (!data.success) {
+        return { success: false, message: data.message };
       }
-
-      if (user.status !== 'active') {
-        return { success: false, message: 'Account is inactive. Please contact support.' };
-      }
-
-      // Store user data (using state for now instead of AsyncStorage)
-      // await AsyncStorage.setItem('user', JSON.stringify(user));
-      // await AsyncStorage.setItem('isAuthenticated', 'true');
 
       setAuthState({
-        user,
+        user: data.user,
         isAuthenticated: true,
         isLoading: false,
       });
 
       return { success: true, message: 'Login successful' };
-    } catch (error) {
-      console.error('Login error:', error);
-      return { success: false, message: 'Login failed. Please try again.' };
+    } catch (error: any) {
+      if (error.response) {
+        console.error('Login error - Response:', error.response.data, error.response.status);
+        return { success: false, message: `Login failed: ${error.response.data?.message || error.response.statusText}` };
+      } else if (error.request) {
+        console.error('Login error - No response:', error.request);
+        return { success: false, message: 'Login failed: No response from server.' };
+      } else {
+        console.error('Login error - General:', error.message);
+        return { success: false, message: `Login failed: ${error.message}` };
+      }
+    }
+  };
+
+  const register = async (userData: Omit<LoginCredentials, 'role'> & { name: string }): Promise<{ success: boolean; message: string }> => {
+    try {
+      const response = await axios.post(`http://${IPADDRESS}/users/register`, userData);
+      const data = response.data;
+
+      if (!data.success) {
+        return { success: false, message: data.message };
+      }
+
+      return { success: true, message: 'User registered successfully' };
+    } catch (error: any) {
+      if (error.response) {
+        console.error('Registration error - Response:', error.response.data, error.response.status);
+        return { success: false, message: `Registration failed: ${error.response.data?.message || error.response.statusText}` };
+      } else if (error.request) {
+        console.error('Registration error - No response:', error.request);
+        return { success: false, message: 'Registration failed: No response from server.' };
+      } else {
+        console.error('Registration error - General:', error.message);
+        return { success: false, message: `Registration failed: ${error.message}` };
+      }
     }
   };
 
   const logout = async (): Promise<void> => {
     try {
-      // await AsyncStorage.removeItem('user');
-      // await AsyncStorage.removeItem('isAuthenticated');
-      
+      await axios.post(`http://${IPADDRESS}/users/logout`);
       setAuthState({
         user: null,
         isAuthenticated: false,
         isLoading: false,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Logout error:', error);
     }
   };
 
   const checkAuthStatus = async (): Promise<void> => {
-    try {
-      // For now, just set loading to false
-      // const [userJson, isAuthenticatedStr] = await Promise.all([
-      //   AsyncStorage.getItem('user'),
-      //   AsyncStorage.getItem('isAuthenticated'),
-      // ]);
-
-      // if (userJson && isAuthenticatedStr === 'true') {
-      //   const user = JSON.parse(userJson);
-      //   setAuthState({
-      //     user,
-      //     isAuthenticated: true,
-      //     isLoading: false,
-      //   });
-      // } else {
-        setAuthState({
-          user: null,
-          isAuthenticated: false,
-          isLoading: false,
-        });
-      // }
-    } catch (error) {
-      console.error('Auth check error:', error);
-      setAuthState({
-        user: null,
-        isAuthenticated: false,
-        isLoading: false,
-      });
-    }
+    setAuthState({
+      user: null,
+      isAuthenticated: false,
+      isLoading: false,
+    });
   };
 
   useEffect(() => {
@@ -117,6 +119,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const value: AuthContextType = {
     ...authState,
     login,
+    register,
     logout,
     checkAuthStatus,
   };

@@ -6,7 +6,7 @@ export const mockUsers = [
     company: 'Tech Innovators Inc.',
     avatar: 'https://images.pexels.com/photos/415829/pexels-photo-415829.jpeg?auto=compress&cs=tinysrgb&w=400',
     skills: ['React', 'TypeScript', 'Node.js'],
-    connections: 342,
+    connections: 3420,
     type: 'mentor',
     bio: 'Passionate about creating user-friendly web applications',
     experience: '5+ years',

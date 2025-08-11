@@ -4,6 +4,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bell, Search, Heart, MessageCircle, Share2, Award, Users, Briefcase } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 
+// interface MockPost {
+//   id: Number,
+//   user:String,
+//   role:String,
+//   avatar:String,
+//   time:String,
+//   content:String,
+//   likes:Number,
+//   comments:Number,
+//   type:String
+// }
 const mockPosts = [
   {
     id: 1,
@@ -14,6 +25,7 @@ const mockPosts = [
     content: 'Just completed my React Native certification at CODEGISOFT Academy! 🎉 Excited to start building mobile apps.',
     likes: 24,
     comments: 8,
+    shares:30,
     type: 'achievement'
   },
   {
@@ -25,6 +37,7 @@ const mockPosts = [
     content: 'Looking for talented React Native developers to join our startup. Great opportunity for fresh graduates from CODEGISOFT Academy!',
     likes: 18,
     comments: 12,
+    shares:30,
     type: 'opportunity'
   },
   {
@@ -36,6 +49,7 @@ const mockPosts = [
     content: 'Just launched my portfolio website built with the skills I learned at CODEGISOFT Academy. Check it out and let me know what you think!',
     likes: 31,
     comments: 15,
+    shares:30,
     type: 'project'
   }
 ];
@@ -101,10 +115,10 @@ export default function HomeScreen() {
         </View>
         <View style={styles.headerIcons}>
           <TouchableOpacity style={styles.iconButton}>
-            <Search size={24} color="#6B7280" />
+            <Search size={24} color="#294274" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.iconButton}>
-            <Bell size={24} color="#6B7280" />
+            <Bell size={24} color="#264581" />
           </TouchableOpacity>
         </View>
       </View>
@@ -122,7 +136,18 @@ export default function HomeScreen() {
 
       {/* Feed */}
       <ScrollView style={styles.feed} showsVerticalScrollIndicator={false}>
-        <Text style={styles.sectionTitle}>Recent Activity</Text>
+        <Text style={styles.sectionTitle}>
+          {
+            user?.role == 'admin' && 'Recent Activity Admin'
+          }
+          {
+            user?.role == 'mentor' && 'Recent Activity Mentor'
+          }
+
+            {
+            user?.role == 'student' && 'Recent Activity Student'
+          }
+          </Text>
         
         {mockPosts.map((post) => (
           <View key={post.id} style={styles.postCard}>
@@ -153,6 +178,7 @@ export default function HomeScreen() {
               </TouchableOpacity>
               <TouchableOpacity style={styles.actionButton}>
                 <Share2 size={20} color="#6B7280" />
+                 <Text style={styles.actionText}>{post.shares}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -173,7 +199,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#c5a3a3',
     borderBottomWidth: 1,
     borderBottomColor: '#E5E7EB',
   },
@@ -202,6 +228,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 12,
     marginRight: 12,
+    height: 200,
     alignItems: 'center',
     minWidth: 100,
     shadowColor: '#000',

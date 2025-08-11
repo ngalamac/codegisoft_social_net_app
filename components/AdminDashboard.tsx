@@ -1,5 +1,12 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import React, { useState } from 'react';
+import AdminActionGrid from './AdminActionGrid';
+import UserListModal from './UserListModal';
+import EditUserModal from './EditUserModal';
+import CreateUserModal from './CreateUserModal';
+import axios from 'axios';
+import { IPADDRESS } from './ipConfig';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Alert } from 'react-native';
+
 import { 
   Users, 
   BookOpen, 
@@ -20,6 +27,139 @@ interface AdminDashboardProps {
 }
 
 export default function AdminDashboard({ user }: AdminDashboardProps) {
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showUserListModal, setShowUserListModal] = useState(false);
+  const [users, setUsers] = useState<any[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
+  const [editUser, setEditUser] = useState<any | null>(null);
+  const [editUserModal, setEditUserModal] = useState(false);
+  const [editUserData, setEditUserData] = useState<any | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
+  // Fetch users from backend
+  const fetchUsers = async () => {
+    setLoadingUsers(true);
+    setActionMessage(null);
+    try {
+      const response = await axios.get(`http://${IPADDRESS}/users`); // GET /users
+      const data = response.data;
+      if (Array.isArray(data)) {
+        setUsers(data);
+      } else if (Array.isArray(data.users)) {
+        setUsers(data.users);
+      } else {
+        setUsers([]);
+      }
+    } catch (error) {
+      setUsers([]);
+      setActionMessage('Failed to load users.');
+    }
+    setLoadingUsers(false);
+  };
+
+  // Open user list modal and fetch users
+  const handleOpenUserList = () => {
+    setShowUserListModal(true);
+    fetchUsers();
+  };
+
+  // Delete user
+  const handleDeleteUser = async (id: string) => {
+    setActionMessage(null);
+    setActionLoading(true);
+    Alert.alert('Confirm', 'Delete this user?', [
+      { text: 'Cancel', style: 'cancel', onPress: () => setActionLoading(false) },
+      { text: 'Delete', style: 'destructive', onPress: async () => {
+        try {
+          const response = await axios.delete(`http://${IPADDRESS}/users/${id}`); // DELETE /users/:_id
+          const data = response.data;
+          if (data.success) {
+            setActionMessage('User deleted successfully.');
+            fetchUsers();
+          } else {
+            setActionMessage(data.message || 'Delete failed.');
+          }
+        } catch (error) {
+          setActionMessage('Network error.');
+        }
+        setActionLoading(false);
+      }},
+    ]);
+  };
+
+  // Edit user
+  const handleEditUser = (user: any) => {
+    setEditUser(user);
+    setEditUserData({ ...user });
+    setEditUserModal(true);
+  };
+
+  // Save edited user
+  const handleSaveEditUser = async () => {
+    if (!editUserData) return;
+    setActionLoading(true);
+    setActionMessage(null);
+    try {
+      const response = await axios.put(`http://${IPADDRESS}/users/${editUserData._id || editUserData.id}`, editUserData); // PUT /users/:_id
+      const data = response.data;
+      if (data.success) {
+        setActionMessage('User updated successfully.');
+        setEditUserModal(false);
+        fetchUsers();
+      } else {
+        setActionMessage(data.message || 'Update failed.');
+      }
+    } catch (error) {
+      setActionMessage('Network error.');
+    }
+    setActionLoading(false);
+  };
+  const [newUser, setNewUser] = useState({
+    email: '',
+    password: '',
+    name: '',
+    role: 'student',
+    avatar: '',
+    phone: '',
+    department: '',
+    status: 'active',
+  });
+  const [isCreating, setIsCreating] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleCreateUser = async () => {
+    setIsCreating(true);
+    setActionMessage(null);
+    // Check for duplicate email before sending request
+    const emailExists = users.some(u => u.email?.toLowerCase() === newUser.email.trim().toLowerCase());
+    if (emailExists) {
+      setActionMessage('This email is already registered. Please use a different email.');
+      Alert.alert('Error', 'This email is already registered. Please use a different email.');
+      setIsCreating(false);
+      return;
+    }
+    try {
+      const response = await axios.post(`http://${IPADDRESS}/users/register`, newUser); // POST /users/register
+      const data = response.data;
+      if (data.success) {
+        setActionMessage('User created successfully and saved in the database.');
+        setShowCreateModal(false);
+        setNewUser({
+          email: '', password: '', name: '', role: 'student', avatar: '', phone: '', department: '', status: 'active'
+        });
+        fetchUsers();
+        // Show popup message
+        Alert.alert('Success', 'User created successfully and saved in the database.');
+      } else {
+        setActionMessage(data.message || 'Failed to create user.');
+        Alert.alert('Error', data.message || 'Failed to create user.');
+      }
+    } catch (error) {
+      setActionMessage('Network error.');
+      Alert.alert('Error', 'Network error.');
+    }
+    setIsCreating(false);
+  };
   const adminStats = {
     totalUsers: 1247,
     activeStudents: 892,
@@ -70,32 +210,40 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
       {/* Admin Actions */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Administrative Actions</Text>
-        <View style={styles.actionGrid}>
-          <TouchableOpacity style={styles.adminActionButton}>
-            <UserCheck size={20} color="#FFFFFF" />
-            <Text style={styles.adminActionText}>User Management</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.adminActionButton}>
-            <BookOpen size={20} color="#FFFFFF" />
-            <Text style={styles.adminActionText}>Course Management</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.adminActionButton}>
-            <Shield size={20} color="#FFFFFF" />
-            <Text style={styles.adminActionText}>Security Settings</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.adminActionButton}>
-            <Database size={20} color="#FFFFFF" />
-            <Text style={styles.adminActionText}>Database Admin</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.adminActionButton}>
-            <Activity size={20} color="#FFFFFF" />
-            <Text style={styles.adminActionText}>Analytics</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.adminActionButton}>
-            <FileText size={20} color="#FFFFFF" />
-            <Text style={styles.adminActionText}>Reports</Text>
-          </TouchableOpacity>
-        </View>
+        <AdminActionGrid onOpenUserList={handleOpenUserList} onOpenCreateUser={() => setShowCreateModal(true)} styles={styles} />
+        <UserListModal
+          visible={showUserListModal}
+          loading={loadingUsers}
+          users={users}
+          actionMessage={actionMessage}
+          onClose={() => setShowUserListModal(false)}
+          onEdit={handleEditUser}
+          onDelete={handleDeleteUser}
+          actionLoading={actionLoading}
+          styles={styles}
+        />
+        <EditUserModal
+          visible={editUserModal}
+          editUserData={editUserData}
+          actionLoading={actionLoading}
+          actionMessage={actionMessage}
+          onSave={handleSaveEditUser}
+          onCancel={() => setEditUserModal(false)}
+          onChange={setEditUserData}
+          styles={styles}
+        />
+        <CreateUserModal
+          visible={showCreateModal}
+          newUser={newUser}
+          showPassword={showPassword}
+          isCreating={isCreating}
+          actionMessage={actionMessage}
+          onChange={setNewUser}
+          onTogglePassword={() => setShowPassword(!showPassword)}
+          onCreate={handleCreateUser}
+          onCancel={() => setShowCreateModal(false)}
+          styles={styles}
+        />
       </View>
 
       {/* Pending Approvals */}
@@ -167,11 +315,25 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
           </View>
         </View>
       </View>
+    {/* ...existing code for other sections... */}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  passwordInputWrapper: {
+    position: 'relative',
+    marginBottom: 12,
+  },
+  passwordInput: {
+    paddingRight: 40, // space for the icon
+  },
+  eyeIconAbsolute: {
+    position: 'absolute',
+    right: 12,
+    top: 12,
+    padding: 4,
+  },
   container: {
     padding: 16,
   },
@@ -234,7 +396,8 @@ const styles = StyleSheet.create({
   actionGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    justifyContent: 'space-between',
+    marginHorizontal: -4,
   },
   adminActionButton: {
     flexDirection: 'row',
@@ -246,6 +409,7 @@ const styles = StyleSheet.create({
     gap: 8,
     width: '48%',
     justifyContent: 'center',
+    margin: 4,
   },
   adminActionText: {
     color: '#FFFFFF',
@@ -344,5 +508,127 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#111827',
+  },
+  userItemRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F3F4F6',
+  },
+  userName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  userEmail: {
+    fontSize: 14,
+    color: '#374151',
+  },
+  userRole: {
+    fontSize: 12,
+    color: '#2563EB',
+    fontWeight: '600',
+  },
+  userEditBtn: {
+    backgroundColor: '#10B981',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    marginLeft: 8,
+  },
+  userEditText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 12,
+  },
+  userDeleteBtn: {
+    backgroundColor: '#EF4444',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    marginLeft: 8,
+  },
+  userDeleteText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 12,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: '100%',
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    padding: 24,
+    borderRadius: 16,
+    width: '90%',
+    elevation: 4,
+    alignSelf: 'center',
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 16,
+    textAlign: 'center',
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 12,
+    fontSize: 16,
+  },
+  label: {
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  roleSelectRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  roleSelectBtn: {
+    flex: 1,
+    padding: 10,
+    marginHorizontal: 4,
+    borderRadius: 8,
+    backgroundColor: '#F3F4F6',
+    alignItems: 'center',
+  },
+  roleSelectBtnActive: {
+    backgroundColor: '#2563EB',
+  },
+  roleSelectText: {
+    color: '#374151',
+    fontWeight: '600',
+  },
+  roleSelectTextActive: {
+    color: '#fff',
+  },
+  modalActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 16,
+  },
+  modalBtn: {
+    flex: 1,
+    backgroundColor: '#2563EB',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginHorizontal: 4,
+  },
+  modalBtnText: {
+    color: '#fff',
+    fontWeight: '600',
+    fontSize: 16,
+  },
+  cancelBtn: {
+    backgroundColor: '#EF4444',
   },
 });

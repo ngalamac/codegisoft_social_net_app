@@ -6,19 +6,18 @@ import SplashScreen from '@/components/SplashScreen';
 import LoginScreen from '@/components/LoginScreen';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 
-function AppContent() {
-  const [showSplash, setShowSplash] = useState(true);
-  const [isAppReady, setIsAppReady] = useState(false);
+function AppContent(): JSX.Element {
+  const [showSplash, setShowSplash] = useState<boolean>(true);
+  const [isAppReady, setIsAppReady] = useState<boolean>(false);
   const { isAuthenticated, isLoading } = useAuth();
-  
+
   useFrameworkReady();
 
   useEffect(() => {
     // Simulate app initialization
-    const timer = setTimeout(() => {
+    const timer: NodeJS.Timeout = setTimeout(() => {
       setIsAppReady(true);
     }, 100);
-    
     return () => clearTimeout(timer);
   }, []);
 
@@ -53,7 +52,7 @@ function AppContent() {
   );
 }
 
-export default function RootLayout() {
+export default function RootLayout(): JSX.Element {
   return (
     <AuthProvider>
       <AppContent />

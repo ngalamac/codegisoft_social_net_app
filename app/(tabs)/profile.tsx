@@ -109,6 +109,7 @@ export default function ProfileScreen() {
               <Image source={{ uri: profileData.avatar }} style={styles.avatar} />
               <TouchableOpacity style={styles.editAvatarButton}>
                 <Edit3 size={16} color="#FFFFFF" />
+                
               </TouchableOpacity>
             </View>
             <TouchableOpacity style={styles.settingsButton}>
@@ -170,6 +171,7 @@ export default function ProfileScreen() {
                 <View style={styles.skillBar}>
                   <View style={[styles.skillProgress, { width: `${skill.level}%` }]} />
                 </View>
+                
               </View>
             ))}
           </View>
@@ -247,7 +249,7 @@ const styles = StyleSheet.create({
   profileInfo: {
     backgroundColor: '#FFFFFF',
     padding: 20,
-    marginTop: -50,
+    marginTop: -10,
     marginHorizontal: 16,
     borderRadius: 16,
     shadowColor: '#000',

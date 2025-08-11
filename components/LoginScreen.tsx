@@ -13,11 +13,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, User, Lock, Mail } from 'lucide-react-native';
 import { useAuth } from '../contexts/AuthContext';
-import { LoginCredentials } from '../data/authData';
 
 export default function LoginScreen() {
-  const { login } = useAuth();
-  const [credentials, setCredentials] = useState<LoginCredentials>({
+  const { login, logout, isAuthenticated } = useAuth();
+  const [credentials, setCredentials] = useState({
     email: '',
     password: '',
     role: 'student',
@@ -36,6 +35,9 @@ export default function LoginScreen() {
       const result = await login(credentials);
       if (!result.success) {
         Alert.alert('Login Failed', result.message);
+      } else {
+        Alert.alert('Login Successful', 'Welcome back!');
+        // Navigate to the main screen or perform other actions upon successful login
       }
     } catch (error) {
       Alert.alert('Error', 'An unexpected error occurred');
@@ -44,18 +46,35 @@ export default function LoginScreen() {
     }
   };
 
-  const demoCredentials = {
-    student: { email: 'alex.johnson@student.codegisoft.com', password: 'student123' },
-    mentor: { email: 'mike.rodriguez@mentor.codegisoft.com', password: 'mentor123' },
-    admin: { email: 'admin@codegisoft.com', password: 'admin123' },
-  };
+  const handleDemoLogin = async (role: 'student' | 'mentor' | 'admin') => {
+    const demoCredentials = {
+      student: { email: 'mokomosas@gmail.com', password: 'okoroh123' },
+      mentor: { email: 'mike.rodriguez@mentor.codegisoft.com', password: 'mentor123' },
+      admin: { email: 'admin@codegisoft.com', password: 'admin123' },
+    };
 
-  const fillDemoCredentials = (role: 'student' | 'mentor' | 'admin') => {
     setCredentials({
       email: demoCredentials[role].email,
       password: demoCredentials[role].password,
       role,
     });
+
+    await handleLogin(); // Call the login function with demo credentials
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      Alert.alert('Logout Successful', 'You have been logged out.');
+    } catch (error) {
+      Alert.alert('Logout Failed', 'An error occurred while logging out.');
+    }
+  };
+
+  // Function to handle demo login via long press
+  const handleLongPressDemo = () => {
+    // Automatically log in as a student for demo purposes
+    handleDemoLogin(credentials.role);
   };
 
   return (
@@ -160,23 +179,23 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* Demo Credentials */}
-          <View style={styles.demoSection}>
-            <Text style={styles.demoTitle}>Demo Credentials</Text>
-            <View style={styles.demoButtons}>
-              {(['student', 'mentor', 'admin'] as const).map((role) => (
-                <TouchableOpacity
-                  key={role}
-                  style={styles.demoButton}
-                  onPress={() => fillDemoCredentials(role)}
-                >
-                  <Text style={styles.demoButtonText}>
-                    Demo {role.charAt(0).toUpperCase() + role.slice(1)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
+          {/* Hidden Demo Login Trigger */}
+          {/* <TouchableOpacity
+            style={styles.hiddenDemoButton}
+            onLongPress={handleLongPressDemo}
+          >
+            <Text style={styles.hiddenDemoText}>Long Press Here for Demo Login</Text>
+          </TouchableOpacity> */}
+
+          {/* Logout Button (conditionally rendered) */}
+          {isAuthenticated && (
+            <TouchableOpacity
+              style={styles.logoutButton}
+              onPress={handleLogout}
+            >
+              <Text style={styles.logoutButtonText}>Logout</Text>
+            </TouchableOpacity>
+          )}
 
           {/* Footer */}
           <View style={styles.footer}>
@@ -310,33 +329,27 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#FFFFFF',
   },
-  demoSection: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
-    borderRadius: 12,
-    marginBottom: 30,
-  },
-  demoTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  demoButtons: {
-    gap: 8,
-  },
-  demoButton: {
+  hiddenDemoButton: {
+    padding: 10,
+    alignItems: 'center',
+    marginVertical: 20,
     backgroundColor: '#F3F4F6',
+    borderRadius: 8,
+  },
+  hiddenDemoText: {
+    color: '#2563EB',
+    fontWeight: '600',
+  },
+  logoutButton: {
+    backgroundColor: '#FF3B3B',
     paddingVertical: 12,
-    paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: 'center',
+    marginTop: 20,
   },
-  demoButtonText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#4B5563',
+  logoutButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
   footer: {
     alignItems: 'center',
