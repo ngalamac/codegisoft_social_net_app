@@ -51,7 +51,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     setLoadingUsers(true);
     setActionMessage(null);
     try {
-      const response = await axios.get(`http://${IPADDRESS}/users`); // GET /users
+      const response = await axios.get(`${IPADDRESS}/users`); // GET /users
       const data = response.data;
       if (Array.isArray(data)) {
         setUsers(data);
@@ -72,7 +72,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     setLoadingCourses(true);
     setActionMessage(null);
     try {
-      const response = await axios.get(`http://${IPADDRESS}/courses`); // GET /courses
+      const response = await axios.get(`${IPADDRESS}/courses`); // GET /courses
       const data = response.data;
       if (Array.isArray(data)) {
         setCourses(data);
@@ -127,7 +127,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
       { text: 'Cancel', style: 'cancel', onPress: () => setActionLoading(false) },
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try {
-          const response = await axios.delete(`http://${IPADDRESS}/users/${id}`); // DELETE /users/:_id
+          const response = await axios.delete(`${IPADDRESS}/users/${id}`); // DELETE /users/:_id
           const data = response.data;
           if (data.success) {
             setActionMessage('User deleted successfully.');
@@ -151,7 +151,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
       { text: 'Cancel', style: 'cancel', onPress: () => setActionLoading(false) },
       { text: 'Delete', style: 'destructive', onPress: async () => {
         try {
-          const response = await axios.delete(`http://${IPADDRESS}/courses/${id}`); // DELETE /courses/:_id
+          const response = await axios.delete(`${IPADDRESS}/courses/${id}`); // DELETE /courses/:_id
           const data = response.data;
           if (data.success) {
             setActionMessage('Course deleted successfully.');
@@ -187,7 +187,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     setActionLoading(true);
     setActionMessage(null);
     try {
-      const response = await axios.put(`http://${IPADDRESS}/users/${editUserData._id || editUserData.id}`, editUserData); // PUT /users/:_id
+      const response = await axios.put(`${IPADDRESS}/users/${editUserData._id || editUserData.id}`, editUserData); // PUT /users/:_id
       const data = response.data;
       if (data.success) {
         setActionMessage('User updated successfully.');
@@ -209,7 +209,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     setActionLoading(true);
     setActionMessage(null);
     try {
-      const response = await axios.put(`http://${IPADDRESS}/courses/${editCourseData._id || editCourseData.id}`, editCourseData); // PUT /courses/:_id
+      const response = await axios.put(`${IPADDRESS}/courses/${editCourseData._id || editCourseData.id}`, editCourseData); // PUT /courses/:_id
       const data = response.data;
       if (data.success) {
         setActionMessage('Course updated successfully.');
@@ -230,7 +230,7 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     setActionLoading(true);
     setActionMessage(null);
     try {
-      const response = await axios.post(`http://${IPADDRESS}/courses`, newCourseData); // POST /courses
+      const response = await axios.post(`${IPADDRESS}/courses`, newCourseData); // POST /courses
       const data = response.data;
       if (data.success) {
         setActionMessage('Course created successfully.');
@@ -284,7 +284,7 @@ const [newCourse, setNewCourse] = useState({
       return;
     }
     try {
-      const response = await axios.post(`http://${IPADDRESS}/users/register`, newUser); // POST /users/register
+      const response = await axios.post(`${IPADDRESS}/users/register`, newUser); // POST /users/register
       const data = response.data;
       if (data.success) {
         setActionMessage('User created successfully and saved in the database.');

@@ -34,7 +34,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = async (credentials: LoginCredentials): Promise<{ success: boolean; message: string }> => {
     try {
       const { email, password, role } = credentials;
-      const response = await axios.post(`http://${IPADDRESS}/users/login`, {
+      const response = await axios.post(`${IPADDRESS}/users/login`, {
         email: email.toLowerCase(),
         password,
         role
@@ -69,7 +69,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const register = async (userData: Omit<LoginCredentials, 'role'> & { name: string }): Promise<{ success: boolean; message: string }> => {
     try {
-      const response = await axios.post(`http://${IPADDRESS}/users/register`, userData);
+      const response = await axios.post(`${IPADDRESS}/users/register`, userData);
       const data = response.data;
 
       if (!data.success) {
@@ -93,7 +93,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async (): Promise<void> => {
     try {
-      await axios.post(`http://${IPADDRESS}/users/logout`);
+      await axios.post(`${IPADDRESS}/users/logout`);
       setAuthState({
         user: null,
         isAuthenticated: false,
