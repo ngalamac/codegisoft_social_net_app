@@ -52,7 +52,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         isLoading: false,
       });
 
-      return { success: true, message: 'Login successful' };
+      return { success: true, message: 'Login was successful' };
     } catch (error: any) {
       if (error.response) {
         console.error('Login error - Response:', error.response.data, error.response.status);
