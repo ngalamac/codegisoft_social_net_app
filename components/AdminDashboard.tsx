@@ -3,6 +3,8 @@ import AdminActionGrid from './AdminActionGrid';
 import UserListModal from './UserListModal';
 import EditUserModal from './EditUserModal';
 import CreateUserModal from './CreateUserModal';
+import CourseListModal from './CourseListModal';
+import EditCourseModal from './EditCourseModal';
 import axios from 'axios';
 import { IPADDRESS } from './ipConfig';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, Alert } from 'react-native';
@@ -30,16 +32,18 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showUserListModal, setShowUserListModal] = useState(false);
   const [showCourseListModal, setShowCourseListModal] = useState(false);
+  const [showCreateCourseModal, setShowCreateCourseModal] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
-  const [course, setCourse] = useState<any[]>([]);
+  const [courses, setCourses] = useState<any[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
+  const [loadingCourses, setLoadingCourses] = useState(false);
   const [editUser, setEditUser] = useState<any | null>(null);
   const [editCourse, setEditCourse] = useState<any | null>(null);
   const [editUserModal, setEditUserModal] = useState(false);
   const [editUserData, setEditUserData] = useState<any | null>(null);
-
   const [editCourseModal, setEditCourseModal] = useState(false);
   const [editCourseData, setEditCourseData] = useState<any | null>(null);
+  const [newCourseData, setNewCourseData] = useState<any | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   // Fetch users from backend
@@ -64,24 +68,24 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
   };
 
 
-    const fetchCourses = async () => {
-    setLoadingUsers(true);
+  const fetchCourses = async () => {
+    setLoadingCourses(true);
     setActionMessage(null);
     try {
       const response = await axios.get(`http://${IPADDRESS}/courses`); // GET /courses
       const data = response.data;
       if (Array.isArray(data)) {
-        setCourse(data);
+        setCourses(data);
       } else if (Array.isArray(data.courses)) {
-        setCourse(data.users);
+        setCourses(data.courses);
       } else {
-        setCourse([]);
+        setCourses([]);
       }
     } catch (error) {
-      setCourse([]);
+      setCourses([]);
       setActionMessage('Failed to load Courses.');
     }
-    setLoadingUsers(false);
+    setLoadingCourses(false);
   };
 
   // Open user list modal and fetch users
@@ -90,10 +94,29 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     fetchUsers();
   };
 
-  //fetch courses
+  // Open course list modal and fetch courses
   const handleOpenCourseList = () => {
     setShowCourseListModal(true);
     fetchCourses();
+  };
+
+  // Open create course modal
+  const handleOpenCreateCourse = () => {
+    setNewCourseData({
+      title: '',
+      instructors: [],
+      duration: '',
+      level: 'Beginner',
+      price: 0,
+      rating: 0,
+      students: [],
+      description: '',
+      image: '',
+      topics: [],
+      startDate: '',
+      endDate: '',
+    });
+    setShowCreateCourseModal(true);
   };
 
   // Delete user
@@ -120,8 +143,8 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     ]);
   };
 
-//delete courses
-   const handleDeleteCourse = async (id: string) => {
+  // Delete course
+  const handleDeleteCourse = async (id: string) => {
     setActionMessage(null);
     setActionLoading(true);
     Alert.alert('Confirm', 'Delete this course?', [
@@ -151,10 +174,10 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
     setEditUserModal(true);
   };
 
-    // Edit user
+  // Edit course
   const handleEditCourse = (course: any) => {
     setEditCourse(course);
-    setEditCourseData({ ...user });
+    setEditCourseData({ ...course });
     setEditCourseModal(true);
   };
 
@@ -194,6 +217,28 @@ export default function AdminDashboard({ user }: AdminDashboardProps) {
         fetchCourses();
       } else {
         setActionMessage(data.message || 'Update failed.');
+      }
+    } catch (error) {
+      setActionMessage('Network error.');
+    }
+    setActionLoading(false);
+  };
+
+  // Create course
+  const handleCreateCourse = async () => {
+    if (!newCourseData) return;
+    setActionLoading(true);
+    setActionMessage(null);
+    try {
+      const response = await axios.post(`http://${IPADDRESS}/courses`, newCourseData); // POST /courses
+      const data = response.data;
+      if (data.success) {
+        setActionMessage('Course created successfully.');
+        setShowCreateCourseModal(false);
+        setNewCourseData(null);
+        fetchCourses();
+      } else {
+        setActionMessage(data.message || 'Failed to create course.');
       }
     } catch (error) {
       setActionMessage('Network error.');
@@ -310,7 +355,13 @@ const [newCourse, setNewCourse] = useState({
       {/* Admin Actions */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Administrative Actions</Text>
-        <AdminActionGrid onOpenUserList={handleOpenUserList} onOpenCreateUser={() => setShowCreateModal(true)} styles={styles} />
+        <AdminActionGrid
+          onOpenUserList={handleOpenUserList}
+          onOpenCreateUser={() => setShowCreateModal(true)}
+          onOpenCourseList={handleOpenCourseList}
+          onOpenCreateCourse={handleOpenCreateCourse}
+          styles={styles}
+        />
         <UserListModal
           visible={showUserListModal}
           loading={loadingUsers}
@@ -338,11 +389,41 @@ const [newCourse, setNewCourse] = useState({
           showPassword={showPassword}
           isCreating={isCreating}
           actionMessage={actionMessage}
-          onChange={setNewUser}
+          onChange={user => setNewUser({ ...user, status: user.status || 'active' })}
           onTogglePassword={() => setShowPassword(!showPassword)}
           onCreate={handleCreateUser}
           onCancel={() => setShowCreateModal(false)}
           styles={styles}
+        />
+        {/* Course CRUD Modals */}
+        <CourseListModal
+          visible={showCourseListModal}
+          loading={loadingCourses}
+          courses={courses}
+          actionMessage={actionMessage}
+          onClose={() => setShowCourseListModal(false)}
+          onEdit={handleEditCourse}
+          onDelete={handleDeleteCourse}
+        />
+        <EditCourseModal
+          visible={editCourseModal}
+          courseData={editCourseData}
+          actionLoading={actionLoading}
+          actionMessage={actionMessage}
+          onSave={handleSaveEditCourse}
+          onCancel={() => setEditCourseModal(false)}
+          onChange={setEditCourseData}
+          users={users}
+        />
+        <EditCourseModal
+          visible={showCreateCourseModal}
+          courseData={newCourseData}
+          actionLoading={actionLoading}
+          actionMessage={actionMessage}
+          onSave={handleCreateCourse}
+          onCancel={() => setShowCreateCourseModal(false)}
+          onChange={setNewCourseData}
+          users={users}
         />
       </View>
 
